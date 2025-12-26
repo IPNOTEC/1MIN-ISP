@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPNOTEC.VIP | PUBLIC ACCESS SECURE LAYER</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-violet: #D300C5;
+            --neon-indigo: #7600EC;
+            --neon-blue: #00D4FF;
+            --neon-green: #00FF9D;
+            --neon-yellow: #FFE600;
+            --neon-orange: #FF6600;
+            --neon-red: #FF0033; /* Brighter red */
+            --neon-cyan: #00F5FF;
+            --neon-gold: #FFD700;
+            --neon-white: #FFFFFF;
+            --rose-gold: #E0BFB8;
+            --glass-black: rgba(10, 10, 12, 0.9);
+            
+            --phone-width: 420px;
+            --phone-height: 880px;
+            --bezel-radius: 32px;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000000 100%);
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- DEVICE FRAME --- */
+        .device-frame {
+            width: var(--phone-width);
+            height: var(--phone-height);
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(40px);
+            border-radius: var(--bezel-radius);
+            position: relative;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .top-bezel {
+            height: 60px;
+            background: #000;
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .speaker { width: 60px; height: 5px; background: #333; border-radius: 10px; }
+
+        /* --- SCREEN --- */
+        .screen {
+            flex-grow: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        .status-bar {
+            height: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 25px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            background: rgba(0,0,0,0.4);
+        }
+
+        .app-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            scrollbar-width: none;
+        }
+
+        .header-logo {
+            text-align: center; margin-bottom: 30px;
+        }
+        
+        .logo-text {
+            font-size: 36px; font-weight: 700; letter-spacing: 3px; color: white;
+        }
+
+        /* --- CARD GRID --- */
+        .card-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 15px;
+            min-height: 140px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-3px);
+            border-color: var(--card-color);
+        }
+
+        .glass-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--card-color); box-shadow: 0 0 10px var(--card-color);
+        }
+
+        .card-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; color: #fff; letter-spacing: 1px; }
+        .card-desc { font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.3; }
+        .card-icon { font-size: 18px; color: var(--card-color); margin-bottom: 10px; }
+
+        /* --- NEW SECTIONS STYLING --- */
+        .special-card { grid-column: span 2; background: rgba(0,0,0,0.4); }
+
+        /* --- DETAIL OVERLAY --- */
+        .detail-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--glass-black); backdrop-filter: blur(40px);
+            z-index: 100; transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex; flex-direction: column;
+        }
+
+        .detail-overlay.active { transform: translateY(0); }
+
+        .overlay-header {
+            padding: 30px 25px 15px; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .close-btn { font-size: 24px; color: #fff; cursor: pointer; }
+
+        .overlay-body { padding: 0 25px 40px; overflow-y: auto; flex-grow: 1; }
+        
+        .service-item, .kit-item, .model-item, .market-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px; border-radius: 12px; margin-bottom: 12px;
+            border-left: 3px solid var(--active-color);
+        }
+        
+        .item-name { font-weight: 700; color: var(--active-color); font-size: 16px; margin-bottom: 5px; }
+        .item-text { font-size: 13px; color: #ccc; line-height: 1.4; }
+        
+        .metric-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;
+        }
+        
+        .metric-box {
+            background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;
+            border: 1px solid var(--active-color); text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 18px; font-weight: 700; color: var(--active-color); margin: 5px 0;
+        }
+        
+        .metric-label {
+            font-size: 10px; color: rgba(255,255,255,0.6);
+        }
+
+        .footer {
+            padding: 20px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 10px; color: var(--rose-gold); letter-spacing: 2px;
+        }
+        
+        .data-point {
+            margin: 10px 0; padding-left: 15px; border-left: 2px solid var(--active-color);
+        }
+        
+        .highlight {
+            color: var(--active-color); font-weight: 600;
+        }
+        
+        .arch-layer {
+            background: rgba(0,0,0,0.3); 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin: 12px 0;
+            border: 1px solid var(--active-color);
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .arch-arrow {
+            color: var(--active-color); 
+            font-size: 20px; 
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        .clickable-link {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .clickable-link:hover {
+            text-decoration: underline;
+            color: var(--neon-green);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="device-frame" id="main-frame">
+        <div class="top-bezel"><div class="speaker"></div></div>
+
+        <div class="screen">
+            <div class="status-bar">
+                <span>PUBLIC ACCESS LAYER</span>
+                <span id="clock">12:00</span>
+                <span>IPNOTEC.VIP</span>
+            </div>
+
+            <div class="app-content">
+                <div class="header-logo">
+                    <div class="logo-text">IPNOTEC.VIP</div>
+                    <div style="font-size: 9px; color: var(--neon-cyan); letter-spacing: 4px; margin-top: 5px;">PUBLIC ACCESS SECURE LAYER</div>
+                    <div style="font-size: 11px; color: var(--rose-gold); margin-top: 10px; max-width: 300px; margin-left: auto; margin-right: auto;">
+                        Identity-driven secure layer for free internet access
+                    </div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="glass-card" onclick="openPanel('vision')" style="--card-color: var(--neon-violet)">
+                        <i class="fas fa-bullseye card-icon"></i>
+                        <div class="card-title">VISION</div>
+                        <div class="card-desc">Building what HTTP did for websites — but for public internet access.</div>
+                    </div>
+
+                    <div class="glass-card" onclick="openPanel('architecture')" style="--card-color: var(--neon-indigo)">
+                        <i class="fas fa-layer-group card-icon"></i>
+                        <div class="card-title">SYSTEM ARCHITECTURE</div>
+                        <div class="card-desc">Simple 3-layer model: User → IPNOTEC → Customer</div>
+                    </div>
+
+                    <div class="glass-card special-card" onclick="openPanel('user')" style="--card-color: var(--neon-cyan)">
+                        <i class="fas fa-user-shield card-icon"></i>
+                        <div class="card-title">USER LAYER — IPNOTEC.VIP</div>
+                        <div class="card-desc">Converts anonymous public internet users into pseudonymous digital citizens.</div>
+                    </div>
+
+                    <div class="glass-card special-card" onclick="openPanel('customer')" style="--card-color: var(--neon-gold)">
+                        <i class="fas fa-wifi card-icon"></i>
+                        <div class="card-title">CUSTOMER LAYER</div>
+                        <div class="card-desc">Plug-and-play secure onboarding for ISPs, public businesses, smart cities.</div>
+                    </div>
+
+                    <div class="glass-card" onclick="openPanel('market')" style="--card-color: var(--neon-red)">
+                        <i class="fas fa-chart-line card-icon"></i>
+                        <div class="card-title">MARKET ANALYSIS</div>
+                        <div class="card-desc">60M public Wi-Fi users/day in India. $8-10B global market.</div>
+                    </div>
+
+                    <div class="glass-card" onclick="openPanel('model')" style="--card-color: var(--neon-blue)">
+                        <i class="fas fa-cube card-icon"></i>
+                        <div class="card-title">WHY THIS MODEL WORKS</div>
+                        <div class="card-desc">Benefits for users, ISPs, and IPNOTEC. Network effects without surveillance.</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; text-align: center;">
+                    <div style="font-size: 10px; color: var(--neon-green); letter-spacing: 2px; margin-bottom: 10px;">PUBLIC LINKS</div>
+                    <div style="font-size: 9px; color: rgba(255,255,255,0.7);">
+                        Vision: <a href="https://www.ipnotec.vip" target="_blank" class="clickable-link">ipnotec.vip</a> • 
+                        ISP Portal: <a href="https://isp-eureka.vercel.app" target="_blank" class="clickable-link">isp-eureka.vercel.app</a> • 
+                        Identity: <a href="https://i-pc.vercel.app" target="_blank" class="clickable-link">i-pc.vercel.app</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                PUBLIC ACCESS SECURE LAYER — IDENTITY AS INFRASTRUCTURE
+            </div>
+
+            <div class="detail-overlay" id="overlay">
+                <div class="overlay-header">
+                    <div id="overlay-title" style="font-size: 20px; font-weight: 700; letter-spacing: 2px;">DETAILS</div>
+                    <div class="close-btn" onclick="closePanel()"><i class="fas fa-times"></i></div>
+                </div>
+                <div class="overlay-body" id="overlay-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const content = {
+            vision: {
+                title: "IPNOTEC VISION",
+                color: "var(--neon-violet)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">STRATEGIC POSITIONING</div>
+                        <div class="item-text">IPNOTEC is a public-access, identity-driven secure layer that sits on top of any ISP or hotspot, enabling free internet access with built-in privacy, identity, and network effects.</div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">THE ONE-LINER</div>
+                        <div class="item-text"><span class="highlight">IPNOTEC is what HTTP did for websites — but for public internet access.</span> A neutral, identity-first, secure public layer that makes free internet viable, makes users visible (without surveillance), and makes ISPs smarter without becoming Big Tech.</div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">WHAT IPNOTEC IS NOT</div>
+                        <div class="item-text">
+                            <div class="data-point">❌ <span class="highlight">Not an ISP</span> — We don't provide bandwidth</div>
+                            <div class="data-point">❌ <span class="highlight">Not a VPN</span> — We provide identity layer, not just encryption</div>
+                            <div class="data-point">❌ <span class="highlight">Not a social network</span> — We provide infrastructure, not social features</div>
+                            <div class="data-point">✅ <span class="highlight">IPNOTEC is a Secure Public Access Overlay</span></div>
+                        </div>
+                    </div>
+                `
+            },
+            architecture: {
+                title: "SYSTEM ARCHITECTURE",
+                color: "var(--neon-indigo)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">SIMPLE 3-LAYER ARCHITECTURE</div>
+                        <div class="item-text">
+                            <div style="text-align: center; margin: 20px 0;">
+                                <div class="arch-layer">
+                                    <div style="font-size: 12px; color: var(--neon-green); margin-bottom: 5px;">USER IDENTITY</div>
+                                    <div style="font-size: 18px; font-weight: 700; color: #fff;">PSUEDO USERNAME</div>
+                                    <div style="font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 5px;">Anonymous user with device</div>
+                                </div>
+                                
+                                <div class="arch-arrow">
+                                    <i class="fas fa-arrow-down"></i>
+                                </div>
+                                
+                                <div class="arch-layer">
+                                    <div style="font-size: 12px; color: var(--neon-cyan); margin-bottom: 5px;">IPNOTEC IDENTITY</div>
+                                    <div style="font-size: 18px; font-weight: 700; color: #fff;">user@ipnotec.vip</div>
+                                    <div style="font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 5px;">Secure identity account layer</div>
+                                </div>
+                                
+                                <div class="arch-arrow">
+                                    <i class="fas fa-arrow-down"></i>
+                                </div>
+                                
+                                <div class="arch-layer">
+                                    <div style="font-size: 12px; color: var(--neon-gold); margin-bottom: 5px;">CUSTOMER</div>
+                                    <div style="font-size: 18px; font-weight: 700; color: #fff;">ISP • Public Businesses • Smart Cities</div>
+                                    <div style="font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 5px;">Provides bandwidth & physical access</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">FUNCTION ALLOCATION</div>
+                        <div class="item-text">
+                            <div class="data-point"><span class="highlight">Bandwidth:</span> Provided by ISP, public businesses, smart cities</div>
+                            <div class="data-point"><span class="highlight">Identity:</span> Managed by IPNOTEC.VIP</div>
+                            <div class="data-point"><span class="highlight">Privacy:</span> Enforced by IPNOTEC.VIP</div>
+                            <div class="data-point"><span class="highlight">Session security:</span> Secured by IPNOTEC.VIP</div>
+                            <div class="data-point"><span class="highlight">Network effects:</span> Generated by IPNOTEC.VIP</div>
+                        </div>
+                    </div>
+                `
+            },
+            user: {
+                title: "USER LAYER — IPNOTEC.VIP",
+                color: "var(--neon-cyan)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">WHAT THE USER GETS</div>
+                        <div class="item-text">IPNOTEC.VIP converts anonymous public internet users into pseudonymous digital citizens, without forcing real names or social logins. The user is not just a phone number, but a Future Identity.</div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">USER ONBOARDING FLOW</div>
+                        <div class="item-text">
+                            <div class="data-point">1. User connects to <span class="highlight">IPNOTEC_PUBLIC</span> Wi-Fi</div>
+                            <div class="data-point">2. Enters phone number → OTP verification</div>
+                            <div class="data-point">3. Creates an IPNOTEC Identity with:
+                                <div style="margin-left: 20px; margin-top: 5px;">
+                                    • Color-based tribe (VIBGYOR + White + Black)<br>
+                                    • City code (BOM, BLR, DEL, DXB, JFK, etc.)<br>
+                                    • Future Name
+                                </div>
+                            </div>
+                            <div class="data-point">4. System generates V[IP] Number (derived from phone + DOB logic)</div>
+                            <div class="data-point">5. Future-ID created → e.g. <span class="highlight">IPG.BLR.QUANTUM@ipnotec.vip</span></div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">KEY INSIGHT</div>
+                        <div class="item-text"><span class="highlight">IPNOTEC.VIP converts anonymous public internet users into pseudonymous digital citizens</span>, without forcing real names or social logins. This is identity as infrastructure, not an app.</div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">WHAT IPNOTEC.VIP ENABLES</div>
+                        <div class="item-text">
+                            <div class="data-point">✓ Secure session without exposing browsing identity</div>
+                            <div class="data-point">✓ City-level and global network presence</div>
+                            <div class="data-point">✓ Visual proof of "who else is online" (network dots)</div>
+                            <div class="data-point">✓ A base identity usable across future IPNOTEC services</div>
+                        </div>
+                    </div>
+                `
+            },
+            customer: {
+                title: "CUSTOMER LAYER",
+                color: "var(--neon-gold)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">WHO IS THE CUSTOMER?</div>
+                        <div class="item-text">ISPs, public businesses, smart cities, venue owners, governments. They are <span class="highlight">NOT identity providers</span>. They ONLY provide: Bandwidth & Physical access (Wi-Fi / LAN / Fiber).</div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">CUSTOMER VALUE PROPOSITION</div>
+                        <div class="item-text">
+                            <div style="margin: 15px 0;">
+                                <div style="font-weight: 600; color: var(--neon-red); margin-bottom: 5px;">BEFORE IPNOTEC:</div>
+                                <div class="data-point">• Captive portal with ads or password</div>
+                                <div class="data-point">• Zero user intelligence</div>
+                                <div class="data-point">• Legal & compliance risk</div>
+                                <div class="data-point">• No differentiation</div>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; color: var(--neon-green); margin-bottom: 5px;">AFTER IPNOTEC:</div>
+                                <div class="data-point">• Plug-and-play secure onboarding</div>
+                                <div class="data-point">• No need to store user data</div>
+                                <div class="data-point">• Live metrics dashboard</div>
+                                <div class="data-point">• Premium, futuristic public internet brand</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">LIVE METRICS DASHBOARD</div>
+                        <div class="item-text">Customers get real-time intelligence without privacy liability:</div>
+                        <div class="metric-grid">
+                            <div class="metric-box">
+                                <div class="metric-value">20-30</div>
+                                <div class="metric-label">Local connections per hotspot</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-value">1,500-2,000+</div>
+                                <div class="metric-label">Global connections shown</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            market: {
+                title: "MARKET ANALYSIS & ECONOMICS",
+                color: "var(--neon-red)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">MARKET 1: PUBLIC WI-FI IN INDIA</div>
+                        <div class="item-text">
+                            <div class="data-point">• <span class="highlight">~60 million</span> public Wi-Fi users/day (railways, airports, malls, cafes)</div>
+                            <div class="data-point">• Average session: <span class="highlight">15-25 minutes</span></div>
+                            <div class="data-point">• Current monetization: <span class="highlight">₹0-₹2 per user</span></div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">WITH IPNOTEC LAYER (PILOT SCENARIO)</div>
+                        <div class="item-text">
+                            <div class="metric-grid">
+                                <div class="metric-box">
+                                    <div class="metric-value">1,000</div>
+                                    <div class="metric-label">Hotspots (small pilot)</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-value">25</div>
+                                    <div class="metric-label">Users/day per hotspot</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-value">25,000</div>
+                                    <div class="metric-label">Daily users total</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-value">750,000</div>
+                                    <div class="metric-label">Monthly users</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">UNIT ECONOMICS</div>
+                        <div class="item-text">
+                            <div style="margin: 15px 0;">
+                                <div class="data-point"><span class="highlight">Cost per user session</span> (auth + infra): ₹0.30-₹0.50</div>
+                                <div class="data-point"><span class="highlight">Revenue per session</span> (data, ads, upsell): ₹2-₹5</div>
+                                <div class="data-point"><span class="highlight">Gross margin</span>: 60-80%</div>
+                            </div>
+                            <div class="metric-box" style="grid-column: span 2;">
+                                <div class="metric-value">₹22.5 LAKH/MONTH</div>
+                                <div class="metric-label">Monthly Gross Revenue (1,000 hotspots)</div>
+                                <div style="font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 5px;">25,000 users × ₹3 × 30 days</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">MARKET 2: GLOBAL HOTSPOTS</div>
+                        <div class="item-text">
+                            <div class="data-point">• Global public Wi-Fi market: <span class="highlight">$8-10B</span></div>
+                            <div class="data-point">• IPNOTEC targets the identity + security layer, not bandwidth</div>
+                            <div class="data-point">• Capturing 0.1% of global sessions at $0.05/session → <span class="highlight">$50-70M ARR potential</span></div>
+                        </div>
+                    </div>
+                `
+            },
+            model: {
+                title: "WHY THIS MODEL IS STRONG",
+                color: "var(--neon-blue)",
+                html: `
+                    <div class="service-item">
+                        <div class="item-name">FOR USERS</div>
+                        <div class="item-text">
+                            <div class="data-point">✓ Free internet access</div>
+                            <div class="data-point">✓ Privacy-first experience</div>
+                            <div class="data-point">✓ Global digital identity</div>
+                            <div class="data-point">✓ No apps required</div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">FOR ISPs / BUSINESSES / CITIES</div>
+                        <div class="item-text">
+                            <div class="data-point">✓ Zero identity liability</div>
+                            <div class="data-point">✓ Higher user engagement</div>
+                            <div class="data-point">✓ Premium brand perception</div>
+                            <div class="data-point">✓ Monetization without surveillance</div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">FOR IPNOTEC</div>
+                        <div class="item-text">
+                            <div class="data-point">✓ Network effects (identity graph)</div>
+                            <div class="data-point">✓ Cross-product leverage (IoT, coworking, clubs, cities)</div>
+                            <div class="data-point">✓ Not regulated like telcos</div>
+                            <div class="data-point">✓ Scales globally without owning fiber</div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="item-name">STRATEGIC ADVANTAGES</div>
+                        <div class="item-text">
+                            <div class="data-point">• <span class="highlight">Identity as infrastructure</span> — Not dependent on any single app or service</div>
+                            <div class="data-point">• <span class="highlight">Privacy-by-design</span> — Differentiates from surveillance capitalism models</div>
+                            <div class="data-point">• <span class="highlight">Capital efficient</span> — No need to build physical infrastructure</div>
+                            <div class="data-point">• <span class="highlight">Global scalability</span> — Works with any ISP, any country, any network</div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        function openPanel(key) {
+            const data = content[key];
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('overlay-title');
+            const body = document.getElementById('overlay-content');
+            const frame = document.getElementById('main-frame');
+
+            title.innerText = data.title;
+            title.style.color = data.color;
+            body.innerHTML = data.html;
+            body.style.setProperty('--active-color', data.color);
+            
+            frame.style.borderColor = data.color;
+            frame.style.boxShadow = `0 0 100px ${data.color}44`;
+
+            overlay.classList.add('active');
+        }
+
+        function closePanel() {
+            const frame = document.getElementById('main-frame');
+            document.getElementById('overlay').classList.remove('active');
+            frame.style.borderColor = "rgba(255, 255, 255, 0.1)";
+            frame.style.boxShadow = "0 0 100px rgba(0, 0, 0, 0.8)";
+        }
+
+        // Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }, 1000);
+    </script>
+</body>
+</html>
